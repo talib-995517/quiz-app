@@ -20,12 +20,29 @@ const app = express();
 // Middleware
 app.use(express.json({ limit: "1mb" }));
 
+const allowedOrigins = [
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "https://mern-fronted-nu.vercel.app",
+];
+
+
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN || true,
+    origin: function (origin, callback) {
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
+app.options("*", cors());
+
 
 // Rate limit
 const authLimiter = rateLimit({
